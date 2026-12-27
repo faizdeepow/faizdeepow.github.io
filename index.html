@@ -109,7 +109,7 @@ nav a.on{color:var(--on)}
 @media(max-width:800px){#edu{gap:34px}#edu li:nth-child(n){margin-left:0}#edu li{gap:16px}}
 
 /* Software: a hand of glass cards, dealt from the middle. --r is how far below its top edge a card pivots */
-.deck{--w:clamp(120px,min(13.8vw,20vh),190px);--gap:calc(var(--w)*.12);--h:calc(var(--w)*1.42);position:relative;height:calc(var(--h)*2 + var(--gap));margin-top:clamp(24px,3vw,40px)}
+.deck{--w:clamp(120px,min(13.8vw,20vh),190px);--gap:calc(var(--w)*.12);--h:calc(var(--w)*1.42);position:relative;height:calc(var(--h)*var(--rows,2) + var(--gap)*(var(--rows,2) - 1));margin-top:clamp(24px,3vw,40px)}
 .ace{position:absolute;left:50%;top:0;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2);transform:translateY(90px);opacity:0;transition:transform 1s cubic-bezier(.2,1.15,.35,1) var(--d),opacity .4s var(--d)}.deck.in .ace{transform:translate(calc(var(--x)*(var(--w) + var(--gap))),calc(var(--y)*(var(--h) + var(--gap))));opacity:1}
 .ace>div{position:absolute;inset:0;border-radius:calc(var(--w)*.09);color:#fff;background:radial-gradient(52% 40% at 8% 6%,color-mix(in srgb,var(--night),transparent 22%),transparent),radial-gradient(52% 40% at 92% 94%,color-mix(in srgb,var(--night),transparent 30%),transparent),linear-gradient(205deg,rgba(255,255,255,.4),rgba(255,255,255,.08) 48%,rgba(255,255,255,.2)),color-mix(in srgb,color-mix(in srgb,var(--c-8b3e4c) 50%,var(--night)),transparent 20%);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),inset 0 0 calc(var(--w)*.16) rgba(255,255,255,.14),-8px 14px 30px rgba(3,7,24,.45);transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
 #shuffle{display:flex;width:max-content;margin:clamp(20px,2vw,28px) auto 0;color:var(--blush);background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 55%,rgba(255,255,255,.18)),color-mix(in srgb,var(--red),transparent 68%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38),0 14px 34px rgba(5,10,30,.35)}#shuffle:hover{background:color-mix(in srgb,var(--red),transparent 14%);color:var(--on)}#hand.busy{pointer-events:none}#hand.busy .ace{will-change:transform}#hand.busy .ace>div{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -117,7 +117,7 @@ nav a.on{color:var(--on)}
 /* No outline on the software titles, so the letters stay thin */
 .ace b{position:absolute;left:0;right:0;bottom:calc(var(--w)*.1);height:calc(var(--w)*.45);display:grid;place-content:center;text-align:center;font:400 calc(var(--w)*.175)/1.04 "Faez Title",Archivo,sans-serif;letter-spacing:.015em;white-space:nowrap}
 .ace{z-index:var(--z,0)}.ace.up{z-index:19}.ace.up>div{transform:translateY(-15%) scale(1.06)}@media(hover:hover){.ace:hover{z-index:20}.ace:hover>div{transform:translateY(-15%) scale(1.06)}}
-.climb h3{text-align:left;margin-left:4%}@media(max-width:800px){.climb h3{margin-left:0}.deck{--w:min(21.6vw,160px);--gap:calc(var(--w)*.09)}}
+.climb h3{text-align:left;margin-left:4%}@media(max-width:800px){.climb h3{margin-left:0}.deck{--rows:3;--w:min(21.6vw,160px);--gap:calc(var(--w)*.09)}}
 @media(prefers-reduced-motion:reduce){#edu li{opacity:1;transform:none}}
 #tools{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Folders */
@@ -408,7 +408,7 @@ const EMAIL='faezhairi@gmail.com';
 const NOTE='Select the address to copy it.';
 const LINKS=[['Instagram','https://www.instagram.com/faizdeepow/'],['LinkedIn','https://www.linkedin.com/in/faez-hairi-0449ba338']];
 const EDUCATION=[['2025','2028','Bachelor in Multimedia','Universiti Kuala Lumpur','Studying now'],['2022','2025','Diploma in Multimedia','Universiti Kuala Lumpur','CGPA 3.39'],['2017','2022','Sijil Pelajaran Malaysia (SPM)','SMK Abu Bakar, Temerloh, Pahang']];
-const SOFTWARE=['Illustrator','Premiere Pro','Photoshop','After Effects','InDesign','Figma','CapCut','Canva'];
+const SOFTWARE=['Illustrator','Premiere Pro','Photoshop','After Effects','InDesign','Figma','CapCut','Canva','Unity','Procreate'];
 const SKILLS=[['Graphic design','Posters, branding, social posts and layouts'],['Photography','People and places'],['Videography','Planning and shooting'],['Video editing','Cuts, colour, sound and motion'],['UX and UI design','Wireframes, prototypes and finished screens']];
 /* ----------------------------- */
 
@@ -477,21 +477,24 @@ function brush(now){if(!near(me))return;const r=me.getBoundingClientRect(),s=440
 $('#edu').innerHTML=[...EDUCATION].reverse().map(([from,to,name,place,extra])=>`<li><span class="yr">${from}</span><div><b>${name}</b>${place}<br>${from} to ${to}${extra?`<em>${extra}</em>`:''}</div></li>`).join('');$('#skills').innerHTML=SKILLS.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');
 /* Software logos, drawn on a 64 x 64 tile */
 const adobe=(s,back,ink)=>`<rect width="64" height="64" fill="${back}"/><text x="32" y="42.5" text-anchor="middle" font-size="30" font-weight="600" fill="${ink}">${s}</text>`;
-const TINTS={Photoshop:'#31a8ff',Illustrator:'#ff9a00',InDesign:'#ff3366','Premiere Pro':'#9999ff','After Effects':'#9999ff',Figma:'#a259ff',Canva:'#00c4cc',CapCut:'#ffffff'}; // glow inside each glass tile
+const TINTS={Photoshop:'#31a8ff',Illustrator:'#ff9a00',InDesign:'#ff3366','Premiere Pro':'#9999ff','After Effects':'#9999ff',Figma:'#a259ff',Canva:'#00c4cc',CapCut:'#ffffff',Unity:'#ffffff',Procreate:'#ff4f8b'}; // glow inside each glass tile
 const LOGOS={Photoshop:adobe('Ps','#001e36','#31a8ff'),Illustrator:adobe('Ai','#330000','#ff9a00'),InDesign:adobe('Id','#49021f','#ff7a9c'),'Premiere Pro':adobe('Pr','#00005b','#9999ff'),'After Effects':adobe('Ae','#00005b','#9999ff'),
   Figma:'<rect width="64" height="64" fill="#1e1e1e"/><path fill="#f24e1e" d="M32 14h-6a6 6 0 0 0 0 12h6z"/><path fill="#ff7262" d="M32 14h6a6 6 0 0 1 0 12h-6z"/><path fill="#a259ff" d="M32 26h-6a6 6 0 0 0 0 12h6z"/><circle fill="#1abcfe" cx="38" cy="32" r="6"/><path fill="#0acf83" d="M32 38h-6a6 6 0 1 0 6 6z"/>',
   Canva:'<defs><linearGradient id="canva" x1="0" y1="0" x2="1" y2="1"><stop offset=".05" stop-color="#00c4cc"/><stop offset=".5" stop-color="#3f6fe6"/><stop offset=".95" stop-color="#7d2ae7"/></linearGradient></defs><rect width="64" height="64" fill="url(#canva)"/><path fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" d="M41.5 25.5c1.6-4.8-1.2-9-6.3-9-8.4 0-14.7 9.6-14.7 18.6 0 7.300 4.300 12 10.400 12 5.700 0 10-3.600 12.300-8.800"/>',
-  CapCut:'<rect width="64" height="64" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="4.600" stroke-linejoin="round" d="M42.500 24.500v-1.500a4.500 4.500 0 0 0-4.500-4.500h-17a4.500 4.500 0 0 0-4.500 4.500v3.500L49 42.500M42.500 39.500v1.500a4.500 4.500 0 0 1-4.500 4.500h-17a4.500 4.500 0 0 1-4.500-4.500v-3.500L49 21.500"/>'};
-/* One hand of eight cards, or two hands of four on a phone. Tap a card to lift it */
+  CapCut:'<rect width="64" height="64" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="4.600" stroke-linejoin="round" d="M42.500 24.500v-1.500a4.500 4.500 0 0 0-4.500-4.500h-17a4.500 4.500 0 0 0-4.500 4.500v3.500L49 42.500M42.500 39.500v1.500a4.500 4.500 0 0 1-4.500 4.500h-17a4.500 4.500 0 0 1-4.500-4.500v-3.500L49 21.500"/>',
+  Unity:'<rect width="64" height="64"/><path fill="#fff" transform="translate(14 14) scale(1.5)" d="m12.9288 4.2939 3.7997 2.1929c.1366.077.1415.2905 0 .3675l-4.515 2.6076a.4192.4192 0 0 1-.4246 0L7.274 6.8543c-.139-.0745-.1415-.293 0-.3675l3.7972-2.193V0L1.3758 5.5977V16.793l3.7177-2.1456v-4.3858c-.0025-.1565.1813-.2682.318-.1838l4.5148 2.6076a.4252.4252 0 0 1 .2136.3676v5.2127c.0025.1565-.1813.2682-.3179.1838l-3.7996-2.1929-3.7178 2.1457L12 24l9.6954-5.5977-3.7178-2.1457-3.7996 2.1929c-.1341.082-.3229-.0248-.3179-.1838V13.053c0-.1565.087-.2956.2136-.3676l4.5149-2.6076c.134-.082.3228.0224.3179.1838v4.3858l3.7177 2.1456V5.5977L12.9288 0Z"/>',
+  Procreate:'<defs><linearGradient id="procreate" x1="0" y1="1" x2="1" y2="0"><stop offset=".05" stop-color="#3fa9ff"/><stop offset=".4" stop-color="#a65bff"/><stop offset=".68" stop-color="#ff4f8b"/><stop offset="1" stop-color="#ffb03a"/></linearGradient></defs><rect width="64" height="64"/><path fill="url(#procreate)" d="M13 51c1-15 11-32 38-38-1 7-4 12-8 16l-8 2 5 1c-5 5-11 8-18 9-4 1-7 4-9 10z"/>'};
+/* Ten cards: two rows of five, or rows of three, four and three on a phone. Tap a card to lift it */
 /* Cards are dealt in the order of the SOFTWARE list */
-const hand=$('#hand'),spot=k=>[k%4-1.5,k/4|0]; // 4 on top, 4 below
+const hand=$('#hand'),phoneDeal=matchMedia('(max-width:800px)'),deckRows=()=>phoneDeal.matches?[3,4,3]:[5,5],spot=k=>{const rows=deckRows();let y=0;while(k>=rows[y])k-=rows[y++];return[k-(rows[y]-1)/2,y]};
+phoneDeal.addEventListener('change',()=>hand.querySelectorAll('.ace').forEach((c,k)=>{const[x,y]=spot(k);c.style.setProperty('--x',x);c.style.setProperty('--y',y)}));
 function deal(){const rows=[SOFTWARE];
   hand.innerHTML=rows.map(r=>`<div class="deck">${r.map((s,i)=>`<div class="ace" style="--t:${TINTS[s]};--x:${spot(i)[0]};--y:${spot(i)[1]};--d:${(i*.07).toFixed(2)}s"><div><svg class="app" viewBox="0 0 64 64">${LOGOS[s]}</svg><b>${s.replace(' ','<br>')}</b></div></div>`).join('')}</div>`).join('');
   const cards_=[...hand.querySelectorAll('.ace')];cards_.forEach(c=>c.onclick=()=>cards_.forEach(o=>o.classList.toggle('up',o===c&&!c.classList.contains('up'))));
   const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);shuffle(e.target)}}),{threshold:.35});hand.querySelectorAll('.deck').forEach(k=>seen.observe(k))}
 /* Gather, split and riffle twice, then deal the grid again, always in the same order */
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
-async function shuffle(deck){if(deck.busy)return;const all=[...deck.querySelectorAll('.ace')],n=all.length,w=all[0].offsetWidth,h=all[0].offsetHeight,gap=deck.offsetHeight-2*h,mid_=(h+gap)/2;
+async function shuffle(deck){if(deck.busy)return;const all=[...deck.querySelectorAll('.ace')],n=all.length,w=all[0].offsetWidth,h=all[0].offsetHeight,R_=deckRows().length,gap=(deck.offsetHeight-R_*h)/(R_-1),mid_=(deck.offsetHeight-h)/2;
   let order=[...all].sort((a,b)=>(a.style.getPropertyValue('--z')||all.indexOf(a))-(b.style.getPropertyValue('--z')||all.indexOf(b)));
   const seat=()=>order.forEach((c,k)=>c.style.setProperty('--z',k)),put=(c,x,y,a,ms,wait,how='cubic-bezier(.4,0,.2,1)')=>{c.style.transition=`transform ${ms}ms ${how} ${wait}ms,opacity .25s`;c.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a})`},pile=(k,ms,wait)=>put(order[k],(k-n/2)*1.5,mid_-k*1.5,'0deg',ms,wait);
   const last=()=>{order=all;seat();order.forEach((c,k)=>{const[x,y]=spot(k);c.style.setProperty('--x',x);c.style.setProperty('--y',y)})};
