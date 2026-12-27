@@ -492,10 +492,10 @@ function deal(){const rows=[SOFTWARE];
   hand.innerHTML=rows.map(r=>`<div class="deck">${r.map((s,i)=>`<div class="ace" style="--t:${TINTS[s]};--x:${spot(i)[0]};--y:${spot(i)[1]};--d:${(i*.07).toFixed(2)}s"><div><svg class="app" viewBox="0 0 64 64">${LOGOS[s]}</svg><b>${s.replace(' ','<br>')}</b></div></div>`).join('')}</div>`).join('');
   const cards_=[...hand.querySelectorAll('.ace')];cards_.forEach(c=>c.onclick=()=>cards_.forEach(o=>o.classList.toggle('up',o===c&&!c.classList.contains('up'))));
   const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);shuffle(e.target)}}),{threshold:.35});hand.querySelectorAll('.deck').forEach(k=>seen.observe(k))}
-/* Gather, riffle once, slide the deck to the left, then deal the cards one by one from left to right */
+/* Gather in the centre, riffle once, then deal the cards from the centre, one by one from left to right */
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function shuffle(deck){if(deck.busy)return;const all=[...deck.querySelectorAll('.ace')],n=all.length,w=all[0].offsetWidth,h=all[0].offsetHeight,R_=deckRows().length,gap=(deck.offsetHeight-R_*h)/(R_-1),mid_=(deck.offsetHeight-h)/2;
-  const first=[...all].reverse(),L=first.filter((c,k)=>k%2===0),R=first.filter((c,k)=>k%2),left=-(Math.max(...deckRows())-1)/2*(w+gap); // riffling L and R together leaves the first card on top
+  const first=[...all].reverse(),L=first.filter((c,k)=>k%2===0),R=first.filter((c,k)=>k%2); // riffling L and R together leaves the first card on top
   const seat=o=>o.forEach((c,k)=>c.style.setProperty('--z',k)),put=(c,x,y,a,ms,wait,how='cubic-bezier(.4,0,.2,1)')=>{c.style.transition=`transform ${ms}ms ${how} ${wait}ms,opacity .2s`;c.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a})`},pile=(c,k,x,a,ms,wait)=>put(c,x+(k-n/2)*1.5,mid_-k*1.5,a,ms,wait);
   const last=()=>{seat(all);all.forEach((c,k)=>{const[x,y]=spot(k);c.style.setProperty('--x',x);c.style.setProperty('--y',y)})};
   if(calm){last();deck.classList.add('in');return}
@@ -503,7 +503,7 @@ async function shuffle(deck){if(deck.busy)return;const all=[...deck.querySelecto
   [...L,...R].forEach((c,k)=>{c.style.opacity=1;pile(c,k,0,'0deg',240,k*8)});await nap(250+n*8);
   [L,R].forEach((half,s)=>half.forEach((c,k)=>put(c,(s?1:-1)*w*.62+k*2,mid_-k*3,s?'1.2deg':'-1.2deg',150,k*8)));await nap(200);
   seat(first);first.forEach((c,k)=>pile(c,k,0,'0deg',140,k*18));await nap(150+n*18);
-  first.forEach((c,k)=>pile(c,k,left,'-7deg',200,0));await nap(210);
+  await nap(90);
   for(let k=0;k<n;k++){const[x,y]=spot(k);all[k].style.setProperty('--z',n+k);put(all[k],x*(w+gap),y*(h+gap),'0deg',330,0,'cubic-bezier(.15,.85,.3,1.03)');await nap(60)}
   await nap(300);last();
   deck.classList.add('in');all.forEach(c=>{c.style.transition='none';c.style.transform=c.style.opacity='';c.offsetWidth;c.style.transition=''});deck.busy=false;if(![...hand.children].some(k=>k.busy))hand.classList.remove('busy')}
