@@ -111,7 +111,7 @@ nav a.on{color:var(--on)}
 /* Software: a hand of glass cards, dealt from the middle. --r is how far below its top edge a card pivots */
 .deck{--w:clamp(120px,min(13.8vw,20vh),190px);--gap:calc(var(--w)*.12);--h:calc(var(--w)*1.42);position:relative;height:calc(var(--h)*var(--rows,2) + var(--gap)*(var(--rows,2) - 1));margin-top:clamp(24px,3vw,40px)}
 .ace{position:absolute;left:50%;top:0;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2);transform:translateY(90px);opacity:0;transition:transform 1s cubic-bezier(.2,1.15,.35,1) var(--d),opacity .4s var(--d)}.deck.in .ace{transform:translate(calc(var(--x)*(var(--w) + var(--gap))),calc(var(--y)*(var(--h) + var(--gap))));opacity:1}
-.ace>div{position:absolute;inset:0;border-radius:calc(var(--w)*.09);color:#fff;background:radial-gradient(52% 40% at 8% 6%,color-mix(in srgb,var(--night),transparent 22%),transparent),radial-gradient(52% 40% at 92% 94%,color-mix(in srgb,var(--night),transparent 30%),transparent),linear-gradient(205deg,rgba(255,255,255,.4),rgba(255,255,255,.08) 48%,rgba(255,255,255,.2)),color-mix(in srgb,color-mix(in srgb,var(--c-8b3e4c) 50%,var(--night)),transparent 20%);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),inset 0 0 calc(var(--w)*.16) rgba(255,255,255,.14),-8px 14px 30px rgba(3,7,24,.45);transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
+.ace>div{position:absolute;inset:0;border-radius:calc(var(--w)*.09);color:#fff;background:radial-gradient(52% 40% at 8% 6%,color-mix(in srgb,var(--night),transparent 22%),transparent),radial-gradient(52% 40% at 92% 94%,color-mix(in srgb,var(--night),transparent 30%),transparent),linear-gradient(205deg,rgba(255,255,255,.4),rgba(255,255,255,.08) 48%,rgba(255,255,255,.2)),color-mix(in srgb,color-mix(in srgb,var(--c-8b3e4c) 50%,var(--night)),transparent 20%);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 0 calc(var(--w)*.2) rgba(255,255,255,.1),0 14px 34px rgba(3,7,24,.38);transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
 #shuffle{display:flex;width:max-content;margin:clamp(20px,2vw,28px) auto 0;color:var(--blush);background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 55%,rgba(255,255,255,.18)),color-mix(in srgb,var(--red),transparent 68%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38),0 14px 34px rgba(5,10,30,.35)}#shuffle:hover{background:color-mix(in srgb,var(--red),transparent 14%);color:var(--on)}#hand.busy{pointer-events:none}#hand.busy .ace{will-change:transform}#hand.busy .ace>div{-webkit-backdrop-filter:none;backdrop-filter:none}
 .ace .app{position:absolute;left:calc(var(--w)*.24);top:calc(var(--w)*.2);width:calc(var(--w)*.52);height:auto;border-radius:24%;background:radial-gradient(90% 80% at 50% 110%,color-mix(in srgb,var(--t),transparent 40%),transparent),var(--night);box-shadow:0 calc(var(--w)*.03) calc(var(--w)*.08) rgba(10,18,48,.3)}.ace rect{opacity:0}.ace .app text{font-family:Archivo,Arial,sans-serif}
 /* No outline on the software titles, so the letters stay thin */
@@ -492,19 +492,20 @@ function deal(){const rows=[SOFTWARE];
   hand.innerHTML=rows.map(r=>`<div class="deck">${r.map((s,i)=>`<div class="ace" style="--t:${TINTS[s]};--x:${spot(i)[0]};--y:${spot(i)[1]};--d:${(i*.07).toFixed(2)}s"><div><svg class="app" viewBox="0 0 64 64">${LOGOS[s]}</svg><b>${s.replace(' ','<br>')}</b></div></div>`).join('')}</div>`).join('');
   const cards_=[...hand.querySelectorAll('.ace')];cards_.forEach(c=>c.onclick=()=>cards_.forEach(o=>o.classList.toggle('up',o===c&&!c.classList.contains('up'))));
   const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);shuffle(e.target)}}),{threshold:.35});hand.querySelectorAll('.deck').forEach(k=>seen.observe(k))}
-/* Gather, split and riffle twice, then deal the grid again, always in the same order */
+/* Gather, riffle once, slide the deck to the left, then deal the cards one by one from left to right */
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function shuffle(deck){if(deck.busy)return;const all=[...deck.querySelectorAll('.ace')],n=all.length,w=all[0].offsetWidth,h=all[0].offsetHeight,R_=deckRows().length,gap=(deck.offsetHeight-R_*h)/(R_-1),mid_=(deck.offsetHeight-h)/2;
-  let order=[...all].sort((a,b)=>(a.style.getPropertyValue('--z')||all.indexOf(a))-(b.style.getPropertyValue('--z')||all.indexOf(b)));
-  const seat=()=>order.forEach((c,k)=>c.style.setProperty('--z',k)),put=(c,x,y,a,ms,wait,how='cubic-bezier(.4,0,.2,1)')=>{c.style.transition=`transform ${ms}ms ${how} ${wait}ms,opacity .25s`;c.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a})`},pile=(k,ms,wait)=>put(order[k],(k-n/2)*1.5,mid_-k*1.5,'0deg',ms,wait);
-  const last=()=>{order=all;seat();order.forEach((c,k)=>{const[x,y]=spot(k);c.style.setProperty('--x',x);c.style.setProperty('--y',y)})};
+  const first=[...all].reverse(),L=first.filter((c,k)=>k%2===0),R=first.filter((c,k)=>k%2),left=-(Math.max(...deckRows())-1)/2*(w+gap); // riffling L and R together leaves the first card on top
+  const seat=o=>o.forEach((c,k)=>c.style.setProperty('--z',k)),put=(c,x,y,a,ms,wait,how='cubic-bezier(.4,0,.2,1)')=>{c.style.transition=`transform ${ms}ms ${how} ${wait}ms,opacity .2s`;c.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a})`},pile=(c,k,x,a,ms,wait)=>put(c,x+(k-n/2)*1.5,mid_-k*1.5,a,ms,wait);
+  const last=()=>{seat(all);all.forEach((c,k)=>{const[x,y]=spot(k);c.style.setProperty('--x',x);c.style.setProperty('--y',y)})};
   if(calm){last();deck.classList.add('in');return}
-  deck.busy=true;hand.classList.add('busy');all.forEach(c=>c.classList.remove('up'));seat();
-  order.forEach((c,k)=>{c.style.opacity=1;pile(k,420,k*18)});await nap(440+n*18);
-  for(let round=0;round<2;round++){const cut=n/2;
-    order.forEach((c,k)=>put(c,(k<cut?-1:1)*w*.62+(k%cut)*2,mid_-(k%cut)*3,k<cut?'-1.2deg':'1.2deg',240,(k%cut)*14));await nap(300);
-    const L=order.slice(0,cut),R=order.slice(cut);order=L.flatMap((c,k)=>round?[R[k],c]:[c,R[k]]);seat();order.forEach((c,k)=>pile(k,230,k*42));await nap(250+n*42)}
-  last();await nap(60);order.forEach((c,k)=>put(c,spot(k)[0]*(w+gap),spot(k)[1]*(h+gap),'0deg',760,k*45,'cubic-bezier(.2,1.25,.35,1)'));await nap(800+n*45);
+  deck.busy=true;hand.classList.add('busy');all.forEach(c=>c.classList.remove('up'));seat([...L,...R]);
+  [...L,...R].forEach((c,k)=>{c.style.opacity=1;pile(c,k,0,'0deg',240,k*8)});await nap(250+n*8);
+  [L,R].forEach((half,s)=>half.forEach((c,k)=>put(c,(s?1:-1)*w*.62+k*2,mid_-k*3,s?'1.2deg':'-1.2deg',150,k*8)));await nap(200);
+  seat(first);first.forEach((c,k)=>pile(c,k,0,'0deg',140,k*18));await nap(150+n*18);
+  first.forEach((c,k)=>pile(c,k,left,'-7deg',200,0));await nap(210);
+  for(let k=0;k<n;k++){const[x,y]=spot(k);all[k].style.setProperty('--z',n+k);put(all[k],x*(w+gap),y*(h+gap),'0deg',330,0,'cubic-bezier(.15,.85,.3,1.03)');await nap(60)}
+  await nap(300);last();
   deck.classList.add('in');all.forEach(c=>{c.style.transition='none';c.style.transform=c.style.opacity='';c.offsetWidth;c.style.transition=''});deck.busy=false;if(![...hand.children].some(k=>k.busy))hand.classList.remove('busy')}
 $('#shuffle').onclick=()=>[...hand.children].forEach(k=>shuffle(k));
 deal();
