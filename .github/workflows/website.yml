@@ -1,0 +1,33 @@
+name: Website
+# Unpacks the packs, joins the two big videos and puts the website online
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.go.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        run: |
+          mkdir site
+          for p in pack-*.zip; do unzip -oq "$p" -d site; done
+          for f in *.piece01; do cat "${f%.piece01}".piece* > "site/${f%.piece01}"; done
+          find . -maxdepth 1 -type f ! -name 'pack-*.zip' ! -name '*.piece*' -exec cp {} site/ \;
+          ls site | wc -l
+          sha256sum site/dr-mina-film.mp4 site/dr-roadtrip.mp4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: go
+        uses: actions/deploy-pages@v4
