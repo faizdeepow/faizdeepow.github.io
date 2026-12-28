@@ -78,12 +78,20 @@ nav a.on{color:var(--on)}
 #toc{position:relative;z-index:2;margin-top:-88vh;pointer-events:none;background:linear-gradient(transparent,var(--night) 34vh);overflow-x:clip}#toc::before{content:"";position:absolute;inset:0;background:var(--topo-d,none) 0 0/1000px 1000px;-webkit-mask:linear-gradient(transparent 12%,#000 45%,#000 82%,transparent);mask:linear-gradient(transparent 12%,#000 45%,#000 82%,transparent)}
 #toc .wrap{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,6vw,100px);align-items:center;padding-block:max(24vh,120px) clamp(16px,3vh,30px)}
 #toc h2{font-size:clamp(64px,10.5vw,158px);line-height:1;color:var(--red)}
-#toc ol{list-style:none;margin:0;padding:0}#toc li{position:relative;opacity:0;transform:translateY(24px);transition:opacity .5s var(--d),transform .5s var(--ease) var(--d)}#toc.in li{opacity:1;transform:none}#toc li+li{margin-top:clamp(14px,2.4vh,26px)}
-.chap{pointer-events:auto;display:flex;align-items:baseline;gap:clamp(14px,1.8vw,26px);text-decoration:none;color:var(--blush);font:400 var(--title)/1.12 "Faez Title",Archivo,sans-serif;-webkit-text-stroke:.03em;letter-spacing:.01em;transition:color .25s}
-.chap b{font-weight:400;white-space:nowrap;transition:transform .2s var(--ease)}.chap i{flex:1;height:2px;margin-bottom:.12em;align-self:flex-end;border-radius:2px;background:linear-gradient(90deg,var(--red),color-mix(in srgb,var(--red),transparent 65%));transform:scaleX(0);transform-origin:0 50%;transition:transform .9s var(--ease) calc(var(--d) + .2s)}#toc.in .chap i{transform:none}
-@media(hover:hover){.chap:hover{color:var(--red)}.chap:hover b{transform:translateX(4px)}}
+/* A drawer of files, one for each part of the site. The titles are on the tabs, pictures peek out, and the front is frosted like the other folders */
+#toc ol{list-style:none;margin:0;padding:0;--tab:clamp(50px,4.7vw,62px);--strip:clamp(54px,4.6vw,62px)}#toc li{position:relative;height:calc(var(--tab) + var(--strip) + 14px);opacity:0;transform:translateY(90px);transition:opacity .5s var(--d),transform .9s var(--ease) var(--d);--paint:#7b7f87;--ink:var(--blush);--dim:34%;--at:0%}#toc.in li{opacity:1;transform:none}#toc li:last-child{height:calc(var(--tab) + var(--strip) + 30px)}
+#toc li:nth-child(2){--paint:var(--c-8b3e4c);--dim:14%;--at:21%}#toc li:nth-child(3){--paint:var(--red);--ink:var(--on);--dim:12%;--at:42%}#toc li:nth-child(4){--paint:var(--blush);--ink:var(--night);--dim:12%;--at:61%}
+.chap{position:absolute;inset:0 0 calc(var(--tab)*-1 - 24px);display:block;color:var(--ink);text-decoration:none;transition:transform .45s var(--ease)}#toc li:last-child .chap{bottom:0}.chap>*{position:absolute}
+.chap .fback{inset:var(--tab) 0 0;border-radius:var(--r-l);background:color-mix(in srgb,var(--paint),#000 var(--dim));box-shadow:0 -10px 30px rgba(3,7,24,.28);pointer-events:auto}
+.chap b{left:var(--at);top:0;height:calc(var(--tab) + 24px);min-width:35%;padding:.16em .62em 0 .5em;border-radius:16px 26px 0 0;background:color-mix(in srgb,var(--paint),#000 var(--dim));font:400 clamp(36px,3.7vw,50px)/1.1 "Faez Title",Archivo,sans-serif;-webkit-text-stroke:.03em;letter-spacing:.01em;white-space:nowrap;pointer-events:auto}
+.chap img,.chap .note{width:clamp(74px,7.6vw,104px);height:clamp(96px,9.6vw,130px);top:calc(var(--tab) - clamp(36px,3.5vw,46px));border-radius:var(--r-s);object-fit:cover;box-shadow:0 6px 18px rgba(5,10,30,.4);transform:translateY(70px);transition:transform .8s var(--ease) calc(var(--d) + .35s);pointer-events:auto}#toc.in .chap .p1{transform:rotate(-5deg)}#toc.in .chap .p2{transform:translateY(6px) rotate(6deg)}
+.chap .p1{right:19%}.chap .p2{right:5%}#toc li:nth-child(n+3) .p1{right:auto;left:5%}#toc li:nth-child(n+3) .p2{right:auto;left:19%}
+.chap .note{background:linear-gradient(color-mix(in srgb,var(--night),transparent 62%) 0 0) 12px 14px/42% 3px no-repeat,linear-gradient(color-mix(in srgb,var(--night),transparent 78%) 0 0) 12px 24px/66% 3px no-repeat,#fff}.chap .note.p2{background-color:var(--red)}
+.chap .ffront{inset:calc(var(--tab) + 14px) 0 0;border-radius:var(--r-l);display:flex;align-items:center;justify-content:space-between;gap:16px;height:auto;padding:0 clamp(16px,1.9vw,24px);background:linear-gradient(155deg,rgba(255,255,255,.2),transparent 50%),linear-gradient(color-mix(in srgb,var(--paint),transparent 46%),color-mix(in srgb,color-mix(in srgb,var(--paint),#000 var(--dim)),transparent 8%) 34px);-webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.14);align-items:flex-start;pointer-events:auto}
+.chap .ffront span{height:var(--strip);display:flex;align-items:center;font-size:var(--body);font-weight:600;line-height:1.25}.chap .ffront .no{font:400 clamp(30px,2.8vw,38px)/1 "Faez Title",Archivo,sans-serif;-webkit-text-stroke:.03em}
+@media(hover:hover){.chap:hover,.chap:focus-visible{transform:translateY(-14px)}#toc.in .chap:hover img,#toc.in .chap:hover .note{transition:transform .45s var(--ease)}#toc.in .chap:hover .p1{transform:translateY(-14px) rotate(-8deg)}#toc.in .chap:hover .p2{transform:translateY(-10px) rotate(9deg)}}
 @media(max-width:800px){#toc .wrap{grid-template-columns:minmax(0,1fr);gap:30px}#toc h2{font-size:clamp(64px,21vw,120px)}}
-@media(prefers-reduced-motion:reduce){#toc{margin-top:-2px;background:var(--night)}#toc li,.chap i{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#toc{margin-top:-2px;background:var(--night)}#toc li,#toc .chap img,#toc .chap .note{opacity:1;transform:none}}
 
 /* About */
 #about{display:flow-root;overflow-x:clip;background-position:0 100%;padding-top:clamp(72px,9.5vh,104px);position:relative;margin-top:-2px}#about::before{content:"";position:absolute;inset:0 0 auto;height:150px;background:linear-gradient(var(--night),transparent)}#about>.wrap{position:relative}
@@ -91,6 +99,11 @@ nav a.on{color:var(--on)}
 .hi h2{font-size:var(--display)}
 .hi>div{display:grid;gap:24px;justify-items:start}
 #me{width:100%;height:auto;touch-action:pan-y;cursor:none}
+/* Frosted glass behind the bio. Only the glass sways, very slowly; the words stay still so they are easy to read */
+.hi{grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr)}.hi>div:last-child{position:relative;isolation:isolate;padding:clamp(22px,2.4vw,34px)}
+.hi>div:last-child::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:var(--r-l);background:radial-gradient(80% 70% at 0 100%,color-mix(in srgb,var(--red),transparent 76%),transparent),linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.17),inset 0 1px 0 rgba(255,255,255,.22),0 14px 34px rgba(3,7,24,.32);animation:sway 17s ease-in-out infinite alternate-reverse}
+@keyframes sway{from{transform:translate(-4px,3px) rotate(-.7deg)}50%{transform:translate(2px,-4px) rotate(.15deg)}to{transform:translate(4px,2px) rotate(.7deg)}}
+@media(prefers-reduced-motion:reduce){.hi>div:last-child::before{animation:none}}
 @media(max-width:800px){.hi{grid-template-columns:minmax(0,1fr)}#me{max-width:440px;margin-inline:auto}}
 /* What I do, education and software */
 .kit{display:grid;gap:clamp(80px,10vw,140px);padding-block:clamp(70px,9vw,130px)}.kit ul{list-style:none;margin:0;padding:0}.kit h3{text-align:center;margin-bottom:28px}
@@ -803,8 +816,8 @@ if(SHOW_COLOUR_PANEL){
 }
 
 /* ---------- Contents page ---------- */
-const toc=$('#toc'),CHAPTERS=[['About me','#about'],['My work','#work'],['Moments','#prints'],['Contact','#contact']];
-$('#chaps').innerHTML=CHAPTERS.map(([n,h],i)=>`<li style="--d:${(i*.12).toFixed(2)}s"><a class="chap" href="${h}"><b>${n}</b><i></i><span aria-hidden="true">${i+1}</span></a></li>`).join('');
+const toc=$('#toc'),CHAPTERS=[['About me','#about','Who I am, my education and software','desk-me-3','ph-01'],['My work','#work','Websites, posters, apps and games','ch-poster','ow-home'],['Moments','#prints','Drawings and photos to play with','dr-cyclops','ph-16'],['Contact','#contact','Email, Instagram and LinkedIn']];
+$('#chaps').innerHTML=CHAPTERS.map(([n,h,about,...pics],i)=>`<li style="--d:${(i*.12).toFixed(2)}s"><a class="chap" href="${h}"><i class="fback"></i><b>${n}</b>${[0,1].map(k=>pics[k]?`<img class="p${k+1}" src="${pics[k]}.webp" alt="" draggable="false">`:`<i class="note p${k+1}"></i>`).join('')}<span class="ffront"><span>${about}</span><span class="no" aria-hidden="true">${i+1}</span></span></a></li>`).join('');
 new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){toc.classList.add('in');o.disconnect()}}),{threshold:.25}).observe(toc);
 
 /* ---------- Menu ---------- */
