@@ -921,7 +921,7 @@ if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches){const LEAN='.c
 
 /* ---------- Contents page ---------- */
 const toc=$('#toc'),CHAPTERS=[['About me','#about','Who I am, my education and software','desk-me-3','ph-01'],['My work','#work','Websites, posters, apps and games','ch-poster','ow-home'],['Moments','#prints','Drawings and photos to play with','dr-cyclops','ph-16'],['Contact','#contact','Email, Instagram and LinkedIn']];
-$('#chaps').innerHTML=CHAPTERS.map(([n,h,about,...pics],i)=>`<li style="--d:${(i*.12).toFixed(2)}s"><a class="chap" href="${h}"><i class="fback"></i><b>${n}</b>${[0,1].map(k=>pics[k]?`<img class="p${k+1}" src="${pics[k]}.webp" alt="" draggable="false">`:`<i class="note p${k+1}"></i>`).join('')}<span class="ffront"><span>${about}</span><span class="no" aria-hidden="true">${i+1}</span></span></a></li>`).join('');
+$('#chaps').innerHTML=CHAPTERS.map(([n,h,about,...pics],i)=>`<li style="--d:${(i*.12).toFixed(2)}s"><a class="chap" href="${h}"><i class="fback"></i><b>${n}</b>${[0,1].map(k=>pics[k]?`<img class="p${k+1}" src="${pics[k]}.webp" alt="" draggable="false">`:'').join('')}<span class="ffront"><span>${about}</span><span class="no" aria-hidden="true">${i+1}</span></span></a></li>`).join('');
 new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){toc.classList.add('in');o.disconnect()}}),{threshold:.25}).observe(toc);
 
 /* ---------- Menu ---------- */
